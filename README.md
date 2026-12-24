@@ -17,6 +17,7 @@ The segmentation itself is done with [QDSeg](https://github.com/jkkwoen/qdseg) v
 | `code/fig3.py` | Figure 3: detail views of the two segmentations |
 | `code/fig4.py` | Figure 4: height distributions |
 | `code/fig6_table2_benchmark.py` | Figure 6 and Table 2: evaluation on synthetic images |
+| `code/cellpose_optimization.py` | Optimization of the Cellpose settings reported in Section 3.5 |
 | `code/robustness_checks.py` | Checks reported in Section 3.5: other dot shapes and arrangements, unimodal control |
 | `code/synthetic_models.py` | Generator of the synthetic AFM images |
 | `code/synthetic_benchmark.py` | Image format, preprocessing, and evaluation metrics |
@@ -54,6 +55,7 @@ python fig3.py
 python fig4.py
 python fig6_table2_benchmark.py
 python robustness_checks.py
+python cellpose_optimization.py
 ```
 
 Expected results:
@@ -68,6 +70,9 @@ Expected results:
   parameter combinations of the rule-based pipeline is carried out on 10 training images; the selected
   parameters (no smoothing, minimum area of 3 pixels, proximity threshold of 12 nm) are then fixed and
   all methods are evaluated on 20 other images.
+- `cellpose_optimization.py` repeats the parameter search for Cellpose (24 combinations on the same training
+  images) and evaluates the default and the selected settings on the test images; the reference output is
+  in `results/cellpose_optimization.txt`. It takes about 40 minutes with a GPU.
 - `robustness_checks.py` prints the comparison for the other generation models and the unimodal
   control; the reference output is in `results/robustness_checks.txt`.
 
