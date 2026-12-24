@@ -78,12 +78,11 @@ names = list(METHODS); short = ['Rule-based\ndefault', 'Rule-based\noptimized', 
 col = [ps.COLOR_RULE, ps.COLOR_RULE_OPT, ps.COLOR_CELLPOSE]; x = np.arange(3)
 z, gt, ap, ids, ex = test[0]; n = 64; px = sb.PX
 fig = plt.figure(figsize=(13.5, 8.1)); gs = fig.add_gridspec(2, 4, height_ratios=[1.12, 1])
-line_col = [ps.COLOR_TRUTH] + col
 for j, (name, L) in enumerate([('Ground truth', gt)] + list(labels_example.items())):
     ax = fig.add_subplot(gs[0, j]); ax.imshow(z[:n, :n], cmap='gray', origin='lower', extent=[0, n * px, 0, n * px], vmin=0, vmax=13.5)
     for g in np.unique(L[:n, :n]):
         if g == 0: continue
-        for c in find_contours((L == g).astype(np.uint8), 0.5): ax.plot((c[:, 1] + 0.5) * px, (c[:, 0] + 0.5) * px, color=line_col[j], lw=1.3)
+        for c in find_contours((L == g).astype(np.uint8), 0.5): ax.plot((c[:, 1] + 0.5) * px, (c[:, 0] + 0.5) * px, color=ps.COLOR_OUTLINE, lw=1.1)
     ax.set_xlim(0, n * px); ax.set_ylim(0, n * px); ax.set_title(name, fontsize=13); ax.set_xlabel('x [nm]'); ax.set_ylabel('y [nm]' if j == 0 else '')
     ax.text(-0.02, 1.04, '(%s)' % 'abcd'[j], transform=ax.transAxes, ha='right', va='bottom', fontsize=13)
 

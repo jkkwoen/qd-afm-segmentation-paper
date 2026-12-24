@@ -27,7 +27,7 @@ OUTPUT_DIR = Path(__file__).parent.parent / 'output'
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 def plot_zoomed_region(ax, corrected, segmentation_result, x_center, y_center,
-                       region_size, x_pixel_nm, y_pixel_nm, title, line_color='white'):
+                       region_size, x_pixel_nm, y_pixel_nm, title):
     """Plot a zoomed region with segmentation contours and peaks"""
     half_size = region_size / 2
     x_min_nm, x_max_nm = x_center - half_size, x_center + half_size
@@ -64,7 +64,7 @@ def plot_zoomed_region(ax, corrected, segmentation_result, x_center, y_center,
             contour_nm = (contour + 0.5) * np.array([y_pixel_nm, x_pixel_nm])
             if (np.any((contour_nm[:, 1] >= x_min_nm) & (contour_nm[:, 1] <= x_max_nm) &
                        (contour_nm[:, 0] >= y_min_nm) & (contour_nm[:, 0] <= y_max_nm))):
-                ax.plot(contour_nm[:, 1], contour_nm[:, 0], color=line_color, alpha=0.95, linewidth=1.8)
+                ax.plot(contour_nm[:, 1], contour_nm[:, 0], color=ps.COLOR_OUTLINE, alpha=0.8, linewidth=1.5)
 
         if np.any(grain_mask_full):
             masked_corrected = np.where(grain_mask_full, corrected, -np.inf)
@@ -96,7 +96,7 @@ def create_details_figure(corrected, classical_result, cellpose_result, x_pixel_
     labels_rb = ['(a)', '(b)', '(c)', '(d)']
     for i, (pos, label) in enumerate(zip(regions, labels_rb)):
         ax = fig.add_subplot(gs_rb_zoom[0, i])
-        plot_zoomed_region(ax, corrected, classical_result, pos[0], pos[1], 100, x_pixel_nm, y_pixel_nm, '', ps.COLOR_RULE)
+        plot_zoomed_region(ax, corrected, classical_result, pos[0], pos[1], 100, x_pixel_nm, y_pixel_nm, '')
         color = 'black' if label == '(a)' else 'black'
         ax.text(-0.08, 1.02, label, transform=ax.transAxes, fontsize=18, va='bottom', ha='right', color=color)
 
@@ -105,7 +105,7 @@ def create_details_figure(corrected, classical_result, cellpose_result, x_pixel_
     labels_cp = ['(e)', '(f)', '(g)', '(h)']
     for i, (pos, label) in enumerate(zip(regions, labels_cp)):
         ax = fig.add_subplot(gs_cp_zoom[0, i])
-        plot_zoomed_region(ax, corrected, cellpose_result, pos[0], pos[1], 100, x_pixel_nm, y_pixel_nm, '', ps.COLOR_CELLPOSE)
+        plot_zoomed_region(ax, corrected, cellpose_result, pos[0], pos[1], 100, x_pixel_nm, y_pixel_nm, '')
         ax.text(-0.08, 1.02, label, transform=ax.transAxes, fontsize=18, va='bottom', ha='right')
 
     return fig

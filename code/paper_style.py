@@ -1,18 +1,20 @@
 """Colors and font shared by all figures of the paper.
 
-Each segmentation approach has the same color in every figure:
-  rule-based pipeline, default parameters     light blue
+All colors are taken from one palette (the color cycle of figure_style.mplstyle).
+Each segmentation approach has the same color in every plot:
+  rule-based pipeline, default parameters     blue
   rule-based pipeline, optimized parameters   dark blue   (same method, other parameters)
-  deep learning-based method (Cellpose)       orange
-The colors of the layer schematic (Figure 1) are chosen so that they do not coincide with these.
+  deep learning-based method (Cellpose)       red
+Region outlines on the AFM images are white for all approaches.
+The layer schematic (Figure 1) uses the remaining colors of the palette.
 """
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
 
-COLOR_RULE = '#6BAED6'        # rule-based pipeline, default parameters
-COLOR_RULE_OPT = '#2171B5'    # rule-based pipeline, optimized parameters
-COLOR_CELLPOSE = '#F58518'    # Cellpose
-COLOR_TRUTH = 'white'         # true regions (synthetic images)
+COLOR_RULE = '#3071F6'        # rule-based pipeline, default parameters
+COLOR_RULE_OPT = '#2402CE'    # rule-based pipeline, optimized parameters
+COLOR_CELLPOSE = '#E96D68'    # Cellpose
+COLOR_OUTLINE = 'white'       # region outlines on the AFM images (all approaches)
 COLOR_PEAK = 'red'            # maximum-height position of a region
 
 LABEL_RULE = 'Rule-based, default'
@@ -20,9 +22,9 @@ LABEL_RULE_OPT = 'Rule-based, optimized'
 LABEL_CELLPOSE = 'Cellpose, default'
 
 # Layer schematic (Figure 1)
-COLOR_GAAS = '#C4C4C4'
-COLOR_ALGAAS = '#8F8F8F'
-COLOR_INAS = '#3A9E8F'
+COLOR_GAAS = '#C1C1C1'
+COLOR_ALGAAS = '#999999'
+COLOR_INAS = '#9D94C9'
 
 _FONTS = ['Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans']
 

@@ -72,7 +72,7 @@ def create_overview_figure(corrected, classical_result, cellpose_result, x_pixel
         for contour in contours:
             contour_nm = (contour + 0.5) * np.array([y_pixel_nm, x_pixel_nm])  # pixel-centre -> extent coordinates
             ax_rb.plot(contour_nm[:, 1], contour_nm[:, 0],
-                      color=ps.COLOR_RULE, alpha=0.9, linewidth=0.6)
+                      color=ps.COLOR_OUTLINE, alpha=0.5, linewidth=0.5)
         grain_mask = (classical_result == grain_id)
         if np.any(grain_mask):
             masked_corrected = np.where(grain_mask, corrected, -np.inf)
@@ -103,7 +103,7 @@ def create_overview_figure(corrected, classical_result, cellpose_result, x_pixel
         for contour in contours:
             contour_nm = (contour + 0.5) * np.array([y_pixel_nm, x_pixel_nm])  # pixel-centre -> extent coordinates
             ax_cp.plot(contour_nm[:, 1], contour_nm[:, 0],
-                      color=ps.COLOR_CELLPOSE, alpha=0.9, linewidth=0.6)
+                      color=ps.COLOR_OUTLINE, alpha=0.5, linewidth=0.5)
         grain_mask = (cellpose_result == grain_id)
         if np.any(grain_mask):
             masked_corrected = np.where(grain_mask, corrected, -np.inf)
