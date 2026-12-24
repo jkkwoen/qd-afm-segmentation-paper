@@ -72,28 +72,45 @@ print('(diameter error: bias +- s.d. over matched dots; low dots: true height < 
 json.dump(dict(best=list(best), grid={str(k): v for k, v in score.items()}, test=res, n_test=len(test)), open(OUTDIR / (OUT + '.json'), 'w'), indent=1)
 
 # ------------------------------------------------------------------ figure
-cols = {'Rule-based, default': '#4C78A8', 'Rule-based, optimized': '#54A24B', 'Cellpose, default': '#F58518'}
+plt.rcParams.update({'font.size': 12})
+names = list(METHODS); short = ['Rule-based\ndefault', 'Rule-based\noptimized', 'Cellpose\ndefault']
+col = ['#4C78A8', '#54A24B', '#F58518']; x = np.arange(3)
 z, gt, ap, ids, ex = test[0]; n = 64; px = sb.PX
-fig = plt.figure(figsize=(13.5, 7.4)); gs = fig.add_gridspec(2, 4, height_ratios=[1.15, 1])
+fig = plt.figure(figsize=(13.5, 8.1)); gs = fig.add_gridspec(2, 4, height_ratios=[1.12, 1])
 for j, (name, L) in enumerate([('Ground truth', gt)] + list(labels_example.items())):
     ax = fig.add_subplot(gs[0, j]); ax.imshow(z[:n, :n], cmap='gray', origin='lower', extent=[0, n * px, 0, n * px], vmin=0, vmax=13.5)
     for g in np.unique(L[:n, :n]):
         if g == 0: continue
         for c in find_contours((L == g).astype(np.uint8), 0.5): ax.plot((c[:, 1] + 0.5) * px, (c[:, 0] + 0.5) * px, color='white', lw=1.1)
-    ax.set_xlim(0, n * px); ax.set_ylim(0, n * px); ax.set_title(name); ax.set_xlabel('x [nm]'); ax.set_ylabel('y [nm]' if j == 0 else '')
-    ax.text(-0.02, 1.04, '(%s)' % 'abcd'[j], transform=ax.transAxes, ha='right', va='bottom', fontsize=12)
-names = list(METHODS); x = np.arange(3); short = ['Rule-based\ndefault', 'Rule-based\noptimized', 'Cellpose\ndefault']
-ax = fig.add_subplot(gs[1, 0]); ax.bar(x, [res[n]['apex_F1'][0] for n in names], yerr=[res[n]['apex_F1'][1] for n in names], color=[cols[n] for n in names], capsize=3)
-ax.set_ylim(0.85, 1.0); ax.set_ylabel('Detection F1'); ax.set_xticks(x); ax.set_xticklabels(short, fontsize=9); ax.text(-0.02, 1.04, '(e)', transform=ax.transAxes, ha='right', va='bottom', fontsize=12)
-ax = fig.add_subplot(gs[1, 1]); b = np.zeros(3)
-for key, hatch, lab in (('missed', '', 'missed'), ('merged', '//', 'merged'), ('spurious', '..', 'spurious')):
-    v = np.array([res[n][key][0] for n in names]); ax.bar(x, v, bottom=b, color=[cols[n] for n in names], hatch=hatch, edgecolor='k', lw=0.5, label=lab); b += v
-ax.set_ylabel('Errors per image (%d dots)' % A.n); ax.set_xticks(x); ax.set_xticklabels(short, fontsize=9); ax.legend(fontsize=8); ax.text(-0.02, 1.04, '(f)', transform=ax.transAxes, ha='right', va='bottom', fontsize=12)
-ax = fig.add_subplot(gs[1, 2]); ax.bar(x, [res[n]['std_ratio'][0] for n in names], yerr=[res[n]['std_ratio'][1] for n in names], color=[cols[n] for n in names], capsize=3); ax.axhline(1, color='k', lw=0.8, ls='--')
-ax.set_ylim(0.8, 1.05); ax.set_ylabel('Height s.d. / true s.d.'); ax.set_xticks(x); ax.set_xticklabels(short, fontsize=9); ax.text(-0.02, 1.04, '(g)', transform=ax.transAxes, ha='right', va='bottom', fontsize=12)
-ax = fig.add_subplot(gs[1, 3]); w = 0.38
-ax.bar(x - w / 2, [res[n]['diam_all']['bias'] for n in names], w, yerr=[res[n]['diam_all']['sd'] for n in names], color=[cols[n] for n in names], capsize=3, label='all dots')
-ax.bar(x + w / 2, [res[n]['diam_low']['bias'] for n in names], w, yerr=[res[n]['diam_low']['sd'] for n in names], color=[cols[n] for n in names], capsize=3, hatch='//', edgecolor='k', lw=0.5, label='low dots (< 7 nm)')
-ax.axhline(0, color='k', lw=0.8); ax.set_ylabel('Half-height diameter error [nm]'); ax.set_xticks(x); ax.set_xticklabels(short, fontsize=9); ax.legend(fontsize=8, loc='lower right'); ax.text(-0.02, 1.04, '(h)', transform=ax.transAxes, ha='right', va='bottom', fontsize=12)
-fig.tight_layout(); fig.savefig(OUTDIR / (OUT + '.png'), dpi=130); fig.savefig(OUTDIR / (OUT + '.pdf'))
+    ax.set_xlim(0, n * px); ax.set_ylim(0, n * px); ax.set_title(name, fontsize=13); ax.set_xlabel('x [nm]'); ax.set_ylabel('y [nm]' if j == 0 else '')
+    ax.text(-0.02, 1.04, '(%s)' % 'abcd'[j], transform=ax.transAxes, ha='right', va='bottom', fontsize=13)
+
+def points(ax, key, ylabel, ylim):
+    """One point per method (mean over the test images) with the s.d. over the images as error bar."""
+    for i, nm in enumerate(names):
+        m, s = res[nm][key]
+        ax.errorbar(i, m, yerr=s, fmt='o', ms=9, color=col[i], ecolor='k', elinewidth=1.2, capsize=4, zorder=3)
+        below = m + s > 0.96      # keep the label clear of the reference line at 1.0
+        ax.annotate(f'{m:.3f}', (i, m - s if below else m + s), xytext=(0, -5 if below else 5), textcoords='offset points', ha='center', va='top' if below else 'bottom', fontsize=11)
+    ax.axhline(1.0, color='k', lw=0.8, ls='--'); ax.set_xlim(-0.5, 2.5); ax.set_ylim(*ylim); ax.set_ylabel(ylabel)
+    ax.set_xticks(x); ax.set_xticklabels(short, fontsize=9.5); ax.grid(axis='y', alpha=0.3)
+
+ax = fig.add_subplot(gs[1, 0]); points(ax, 'apex_F1', 'Detection F1 score', (0.80, 1.02)); ax.text(-0.02, 1.04, '(e)', transform=ax.transAxes, ha='right', va='bottom', fontsize=13)
+ax = fig.add_subplot(gs[1, 1]); w = 0.26; kinds = ['missed', 'merged', 'spurious']; handles = []
+for i, nm in enumerate(names):
+    v = [res[nm][k][0] for k in kinds]; e = [res[nm][k][1] for k in kinds]; xs = np.arange(3) + (i - 1) * w
+    handles.append(ax.bar(xs, v, w, yerr=e, color=col[i], edgecolor='k', lw=0.5, capsize=2.5))
+    for xx, vv, ee in zip(xs, v, e): ax.text(xx, vv + ee + 1.5, f'{vv:.0f}' if vv >= 10 else f'{vv:.1f}', ha='center', va='bottom', fontsize=9)
+ax.set_xticks(np.arange(3)); ax.set_xticklabels(['Missed\ndots', 'Merged\ndots', 'Spurious\nregions'], fontsize=10.5); ax.set_ylabel('Errors per image (%d dots)' % A.n)
+ax.set_ylim(0, 75); ax.grid(axis='y', alpha=0.3); ax.set_axisbelow(True); ax.text(-0.02, 1.04, '(f)', transform=ax.transAxes, ha='right', va='bottom', fontsize=13)
+ax = fig.add_subplot(gs[1, 2]); points(ax, 'std_ratio', 'Height s.d. / true s.d.', (0.60, 1.06)); ax.text(-0.02, 1.04, '(g)', transform=ax.transAxes, ha='right', va='bottom', fontsize=13)
+ax = fig.add_subplot(gs[1, 3]); groups = [('diam_all', 'All dots'), ('diam_low', 'Low dots\n(< 7 nm)'), ('diam_high', 'High dots')]
+for i, nm in enumerate(names):
+    for j, (k, _) in enumerate(groups):
+        ax.errorbar(j + (i - 1) * 0.22, res[nm][k]['bias'], yerr=res[nm][k]['sd'], fmt='o', ms=8, color=col[i], ecolor='k', elinewidth=1.2, capsize=3.5, zorder=3)
+ax.axhline(0, color='k', lw=0.8, ls='--'); ax.set_xticks(range(3)); ax.set_xticklabels([g[1] for g in groups], fontsize=10.5); ax.set_xlim(-0.5, 2.5)
+ax.set_ylabel('Half-height diameter error [nm]'); ax.grid(axis='y', alpha=0.3); ax.text(-0.02, 1.04, '(h)', transform=ax.transAxes, ha='right', va='bottom', fontsize=13)
+fig.tight_layout(rect=(0, 0.045, 1, 1))
+fig.legend(handles, ['Rule-based, default', 'Rule-based, optimized', 'Cellpose, default'], loc='lower center', ncol=3, frameon=False, fontsize=12, bbox_to_anchor=(0.5, 0.0))
+fig.savefig(OUTDIR / (OUT + '.png'), dpi=130); fig.savefig(OUTDIR / (OUT + '.pdf'))
 print('\nsaved', OUT + '.png / .pdf / .json')
