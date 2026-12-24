@@ -69,7 +69,9 @@ Expected results:
   reported in the paper is in `results/fig6_table2_benchmark.txt`. The grid search over the 160
   parameter combinations of the rule-based pipeline is carried out on 10 training images; the selected
   parameters (no smoothing, minimum area of 3 pixels, proximity threshold of 12 nm) are then fixed and
-  all methods are evaluated on 20 other images.
+  all methods are evaluated on 20 other images. Cellpose is evaluated with its default settings and with
+  the settings selected by `cellpose_optimization.py` (object diameter of 10 pixels, flow threshold of 0.8,
+  cell probability threshold of -1), which are fixed in the script.
 - `cellpose_optimization.py` repeats the parameter search for Cellpose (24 combinations on the same training
   images) and evaluates the default and the selected settings on the test images; the reference output is
   in `results/cellpose_optimization.txt`. It takes about 40 minutes with a GPU.

@@ -4,7 +4,8 @@ All colors are taken from one palette (the color cycle of figure_style.mplstyle)
 Each segmentation approach has the same color in every plot:
   rule-based pipeline, default parameters     blue
   rule-based pipeline, optimized parameters   dark blue   (same method, other parameters)
-  deep learning-based method (Cellpose)       red
+  Cellpose, default settings                  red
+  Cellpose, optimized settings                dark red    (same method, other settings)
 Region outlines on the AFM images are white for all approaches.
 The layer schematic (Figure 1) uses the remaining colors of the palette.
 """
@@ -13,7 +14,8 @@ from matplotlib import font_manager
 
 COLOR_RULE = '#3071F6'        # rule-based pipeline, default parameters
 COLOR_RULE_OPT = '#2402CE'    # rule-based pipeline, optimized parameters
-COLOR_CELLPOSE = '#E96D68'    # Cellpose
+COLOR_CELLPOSE = '#E96D68'    # Cellpose, default settings
+COLOR_CELLPOSE_OPT = '#A8322D' # Cellpose, optimized settings (darker shade of the same red; not in the palette)
 COLOR_OUTLINE = 'white'       # region outlines on the AFM images (all approaches)
 COLOR_PEAK = 'red'            # maximum-height position of a region
 
