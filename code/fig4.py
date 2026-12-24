@@ -13,8 +13,9 @@ from matplotlib.backends.backend_pdf import PdfPages
 
 plt.style.use(Path(__file__).parent / 'figure_style.mplstyle')
 
-# Embed fonts as TrueType in the PDF output
-plt.rcParams['pdf.fonttype'] = 42
+# Font and colors shared by all figures
+import paper_style as ps
+print('Font:', ps.apply_font())
 
 from qdseg.io import load_height_nm
 from qdseg.corrections import AFMCorrections
@@ -59,8 +60,8 @@ def get_q1134_height_data():
 def create_height_distribution_plot(height_data):
     fig, axes = plt.subplots(1, 2, figsize=(16, 6))
     methods = {
-        'Classical': {'label': 'Rule-Based', 'color': '#4C78A8'},
-        'CellPose': {'label': 'Deep Learning based', 'color': '#F58518'},
+        'Classical': {'label': ps.LABEL_RULE, 'color': ps.COLOR_RULE},
+        'CellPose': {'label': ps.LABEL_CELLPOSE, 'color': ps.COLOR_CELLPOSE},
     }
     for idx, (method_key, method_info) in enumerate(methods.items()):
         ax = axes[idx]

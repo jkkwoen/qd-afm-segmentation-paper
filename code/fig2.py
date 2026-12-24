@@ -15,8 +15,9 @@ from mpl_toolkits.axes_grid1 import make_axes_locatable
 
 plt.style.use(Path(__file__).parent / 'figure_style.mplstyle')
 
-# Embed fonts as TrueType in the PDF output
-plt.rcParams['pdf.fonttype'] = 42
+# Font and colors shared by all figures
+import paper_style as ps
+print('Font:', ps.apply_font())
 
 from qdseg.io import load_height_nm
 from qdseg.corrections import AFMCorrections
@@ -71,7 +72,7 @@ def create_overview_figure(corrected, classical_result, cellpose_result, x_pixel
         for contour in contours:
             contour_nm = (contour + 0.5) * np.array([y_pixel_nm, x_pixel_nm])  # pixel-centre -> extent coordinates
             ax_rb.plot(contour_nm[:, 1], contour_nm[:, 0],
-                      color='white', alpha=0.5, linewidth=0.5)
+                      color=ps.COLOR_RULE, alpha=0.9, linewidth=0.6)
         grain_mask = (classical_result == grain_id)
         if np.any(grain_mask):
             masked_corrected = np.where(grain_mask, corrected, -np.inf)
@@ -102,7 +103,7 @@ def create_overview_figure(corrected, classical_result, cellpose_result, x_pixel
         for contour in contours:
             contour_nm = (contour + 0.5) * np.array([y_pixel_nm, x_pixel_nm])  # pixel-centre -> extent coordinates
             ax_cp.plot(contour_nm[:, 1], contour_nm[:, 0],
-                      color='white', alpha=0.5, linewidth=0.5)
+                      color=ps.COLOR_CELLPOSE, alpha=0.9, linewidth=0.6)
         grain_mask = (cellpose_result == grain_id)
         if np.any(grain_mask):
             masked_corrected = np.where(grain_mask, corrected, -np.inf)

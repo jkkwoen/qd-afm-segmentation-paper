@@ -14,14 +14,15 @@ from matplotlib.backends.backend_pdf import PdfPages
 OUTPUT_DIR = Path(__file__).parent.parent / 'output'
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-# Embed fonts as TrueType in the PDF output
-plt.rcParams['pdf.fonttype'] = 42
+# Font and colors shared by all figures
+import paper_style as ps
+print('Font:', ps.apply_font())
 
 def draw_layer_structure():
     # Colors
-    color_gaas = "#AAAAAA"
-    color_algaas = "#4A94CB"
-    color_inas = "#CB3833"
+    color_gaas = ps.COLOR_GAAS
+    color_algaas = ps.COLOR_ALGAAS
+    color_inas = ps.COLOR_INAS
     
     # Format: (name, thickness, facecolor, is_qd, is_surface)
     layers_config = [

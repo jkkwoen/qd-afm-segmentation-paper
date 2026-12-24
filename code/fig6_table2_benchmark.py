@@ -21,7 +21,8 @@ import synthetic_benchmark as sb, synthetic_models as sm, boundary_small_dots as
 from qd_methods import segment_rule_based, segment_cellpose
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 from skimage.measure import find_contours
-plt.rcParams.update({'font.family': 'Arial', 'font.size': 10, 'pdf.fonttype': 42})
+import paper_style as ps
+ps.apply_font(); plt.rcParams.update({'font.size': 10})
 TRAIN, TEST = range(100, 110), range(200, 220)
 import argparse
 ap_ = argparse.ArgumentParser(); ap_.add_argument('--n', type=int, default=450); ap_.add_argument('--small', type=float, nargs=2, default=[4.0, 0.75])
@@ -74,14 +75,15 @@ json.dump(dict(best=list(best), grid={str(k): v for k, v in score.items()}, test
 # ------------------------------------------------------------------ figure
 plt.rcParams.update({'font.size': 12})
 names = list(METHODS); short = ['Rule-based\ndefault', 'Rule-based\noptimized', 'Cellpose\ndefault']
-col = ['#4C78A8', '#54A24B', '#F58518']; x = np.arange(3)
+col = [ps.COLOR_RULE, ps.COLOR_RULE_OPT, ps.COLOR_CELLPOSE]; x = np.arange(3)
 z, gt, ap, ids, ex = test[0]; n = 64; px = sb.PX
 fig = plt.figure(figsize=(13.5, 8.1)); gs = fig.add_gridspec(2, 4, height_ratios=[1.12, 1])
+line_col = [ps.COLOR_TRUTH] + col
 for j, (name, L) in enumerate([('Ground truth', gt)] + list(labels_example.items())):
     ax = fig.add_subplot(gs[0, j]); ax.imshow(z[:n, :n], cmap='gray', origin='lower', extent=[0, n * px, 0, n * px], vmin=0, vmax=13.5)
     for g in np.unique(L[:n, :n]):
         if g == 0: continue
-        for c in find_contours((L == g).astype(np.uint8), 0.5): ax.plot((c[:, 1] + 0.5) * px, (c[:, 0] + 0.5) * px, color='white', lw=1.1)
+        for c in find_contours((L == g).astype(np.uint8), 0.5): ax.plot((c[:, 1] + 0.5) * px, (c[:, 0] + 0.5) * px, color=line_col[j], lw=1.3)
     ax.set_xlim(0, n * px); ax.set_ylim(0, n * px); ax.set_title(name, fontsize=13); ax.set_xlabel('x [nm]'); ax.set_ylabel('y [nm]' if j == 0 else '')
     ax.text(-0.02, 1.04, '(%s)' % 'abcd'[j], transform=ax.transAxes, ha='right', va='bottom', fontsize=13)
 

@@ -21,6 +21,7 @@ The segmentation itself is done with [QDSeg](https://github.com/jkkwoen/qdseg) v
 | `code/synthetic_models.py` | Generator of the synthetic AFM images |
 | `code/synthetic_benchmark.py` | Image format, preprocessing, and evaluation metrics |
 | `code/boundary_small_dots.py` | Per-dot detection and half-height diameter error |
+| `code/paper_style.py` | Colors and font shared by all figures |
 | `code/qd_methods.py` | The two segmentation methods, called through the public QDSeg API |
 | `code/figure_style.mplstyle` | Matplotlib style of Figures 2-4 |
 | `data/q1134_x15y15_1um.xqd` | AFM image of Figures 2-4 (1 um x 1 um, 256 x 256 pixels, raw instrument file) |
@@ -75,8 +76,9 @@ Cellpose can differ slightly between devices (CPU, CUDA, MPS) because of floatin
 for the AFM image of Figure 2 we obtained 465 regions with CUDA and with MPS, and 464 regions on a CPU.
 The reference results in `results/` were obtained with the MPS backend (Apple M3).
 
-The fonts of the published figures (M PLUS 1p) are not included; the scripts use the default fonts
-of Matplotlib, so that the lettering differs slightly from the published figures.
+The figures use Helvetica Neue; if it is not installed, the scripts fall back to Helvetica, Arial, or
+the default font of Matplotlib, so that the lettering can differ slightly from the published figures.
+The colors and the font shared by all figures are defined in `code/paper_style.py`.
 
 ## Parameters
 
