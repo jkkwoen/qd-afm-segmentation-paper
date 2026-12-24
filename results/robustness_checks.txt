@@ -1,0 +1,21 @@
+=== 1. other generation models (4 test images each; rule-based optimized = fixed 0 / 3 px / 12 nm)
+model                     rule-based, default              rule-based, optimized                  Cellpose, default
+                         F1  missed  std/true               F1  missed  std/true               F1  missed  std/true
+parabolic               0.857   58.0     0.72              0.950   26.0     0.85              0.992    5.0     0.98
+gaussian                0.803   85.8     0.65              0.915   45.5     0.80              0.970   17.5     0.94
+flattop                 0.876   62.5     0.70              0.964   23.2     0.85              0.998    1.5     0.99
+tip                     0.869   83.0     0.66              0.970   25.5     0.88              0.991    7.8     0.97
+rows                    0.892   66.2     0.74              0.973   15.2     0.93              0.997    0.0     1.00
+template                0.836   86.2     0.64              0.935   46.8     0.80              0.956   20.8     0.92
+scanline                0.849   60.5     0.71              0.957   22.2     0.86              0.989    7.5     0.97
+
+=== 2. unimodal control (8 images per case): images judged to contain two height populations (dBIC > 10)
+true heights             source                       n  median dBIC  two populations
+unimodal (6.68 +- 1.99)  truth                      450        -19.0             0/8
+unimodal (6.68 +- 1.99)  rule-based, default        424         -1.5             0/8
+unimodal (6.68 +- 1.99)  rule-based, optimized      425         -8.8             0/8
+unimodal (6.68 +- 1.99)  Cellpose, default          441        -18.0             0/8
+bimodal (4.0 / 8.0)      truth                      450        185.0             8/8
+bimodal (4.0 / 8.0)      rule-based, default        415         68.7             8/8
+bimodal (4.0 / 8.0)      rule-based, optimized      422        139.2             8/8
+bimodal (4.0 / 8.0)      Cellpose, default          442        182.4             8/8
