@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Optimization of the Cellpose settings on the synthetic images of the paper, reported in Section 3.5
-(same protocol as for the rule-based pipeline in fig6_table2_benchmark.py).
+(same protocol as for the rule-based pipeline in fig7_table2_benchmark.py).
 
 Synthetic images: parabolic model, 450 dots, heights 4.0 +- 0.75 nm (33 %) and 8.0 +- 0.6 nm, lower bound 2.0 nm.
 Grid search over 24 combinations (diameter, flow threshold, cell probability threshold) on the 10 training

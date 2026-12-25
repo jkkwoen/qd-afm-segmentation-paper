@@ -2,7 +2,7 @@
 """Generator of synthetic AFM images of quantum dots with known ground truth (Section 2.5 of the paper).
 
 All models give 256 x 256 pixel images of 1 um x 1 um.
-  parabolic  parabolic caps on an elliptical base, random placement; the model of Figure 6 and Table 2
+  parabolic  parabolic caps on an elliptical base, random placement; the model of Figure 7 and Table 2
 The other models are used only for the robustness check mentioned in Section 3.5 (robustness_checks.py):
   gaussian   Gaussian-shaped dots (long, shallow skirts)
   flattop    spherical-cap-like dots (steep edges, flat top)

@@ -20,4 +20,4 @@ Diameter error, high dots [nm]                 -0.99 +- 1.92             -0.18 +
 Low dots found                                        59.9 %                    81.2 %                    95.5 %                    98.3 %
 (diameter error: bias +- s.d. over matched dots; low dots: true height < 7 nm above the substrate, n = 3202 )
 
-saved fig6_table2_benchmark.png / .pdf / .json
+saved fig7_table2_benchmark.png / .pdf / .json

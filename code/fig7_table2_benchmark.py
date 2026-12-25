@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Quantitative evaluation on synthetic images: Figure 6 and Table 2 of the paper.
+"""Quantitative evaluation on synthetic images: Figure 7 and Table 2 of the paper.
 
 Synthetic images (parabolic model): 256 x 256 pixels, 1 um x 1 um, 450 dots, heights drawn from two normal
 distributions (4.0 +- 0.75 nm for 33 % of the dots, 8.0 +- 0.6 nm for the rest, lower bound 2.0 nm), noise 0.15 nm.
@@ -8,8 +8,8 @@ images (seeds 100-109) and then fixed; all methods are evaluated on 20 other ima
 Cellpose is evaluated with its default settings and with the settings selected by cellpose_optimization.py.
 Metrics: detection F1, error counts, height s.d. ratio, half-height diameter error (all / low / high dots).
 
-Usage:  python fig6_table2_benchmark.py        (the defaults are the values used in the paper)
-Output: ../output/fig6_table2_benchmark.{pdf,png,json}; the table is printed.
+Usage:  python fig7_table2_benchmark.py        (the defaults are the values used in the paper)
+Output: ../output/fig7_table2_benchmark.{pdf,png,json}; the table is printed.
 """
 import sys, json, itertools, warnings
 warnings.filterwarnings('ignore')
@@ -21,6 +21,7 @@ import synthetic_benchmark as sb, synthetic_models as sm, boundary_small_dots as
 from qd_methods import segment_rule_based, segment_cellpose
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 from skimage.measure import find_contours
+from scipy import ndimage
 import paper_style as ps
 ps.apply_font(); plt.rcParams.update({'font.size': 10})
 TRAIN, TEST = range(100, 110), range(200, 220)
@@ -29,7 +30,7 @@ ap_ = argparse.ArgumentParser(); ap_.add_argument('--n', type=int, default=450);
 ap_.add_argument('--large', type=float, nargs=2, default=[8.0, 0.6]); ap_.add_argument('--hmin', type=float, default=2.0); ap_.add_argument('--tag', default='')
 A = ap_.parse_args(); GEN = dict(n_dots=A.n, h_small=tuple(A.small), h_large=tuple(A.large), h_min=A.hmin)
 OUTDIR = HERE.parent / 'output'; OUTDIR.mkdir(exist_ok=True)
-OUT = 'fig6_table2_benchmark' + (('_' + A.tag) if A.tag else '')
+OUT = 'fig7_table2_benchmark' + (('_' + A.tag) if A.tag else '')
 print('generator:', GEN)
 def load(seeds):
     out = []
@@ -79,18 +80,23 @@ json.dump(dict(best=list(best), grid={str(k): v for k, v in score.items()}, test
 plt.rcParams.update({'font.size': 12})
 names = list(METHODS); nm_ = len(names); x = np.arange(nm_)
 col = [ps.COLOR_RULE, ps.COLOR_RULE_OPT, ps.COLOR_CELLPOSE, ps.COLOR_CELLPOSE_OPT]
-z, gt, ap, ids, ex = test[0]; n = 64; px = sb.PX
+z, gt, ap, ids, ex = test[0]; px = sb.PX; N_ = z.shape[0]
+X0, X1, Y0, Y1 = 600, 800, 200, 400      # enlarged part of the first test image [nm]
+r0, r1, c0, c1 = int(Y0 / px) - 1, int(Y1 / px) + 2, int(X0 / px) - 1, int(X1 / px) + 2
 fig = plt.figure(figsize=(13.5, 7.9), layout='constrained')
 sub_top, sub_bot, sub_leg = fig.subfigures(3, 1, height_ratios=[1.0, 1.25, 0.11])
 letters = iter('abcdefghi')
 def tag(ax, dx=-0.02): ax.text(dx, 1.04, '(%s)' % next(letters), transform=ax.transAxes, ha='right', va='bottom', fontsize=13)
 axes = sub_top.subplots(1, 5)
 for j, (ax, (name, L)) in enumerate(zip(axes, [('Ground truth', gt)] + list(labels_example.items()))):
-    ax.imshow(z[:n, :n], cmap='gray', origin='lower', extent=[0, n * px, 0, n * px], vmin=0, vmax=13.5)
-    for g in np.unique(L[:n, :n]):
+    ax.imshow(z, cmap='gray', origin='lower', extent=[0, N_ * px, 0, N_ * px], vmin=0, vmax=13.5)
+    for g in np.unique(L[r0:r1, c0:c1]):
         if g == 0: continue
         for c in find_contours((L == g).astype(np.uint8), 0.5): ax.plot((c[:, 1] + 0.5) * px, (c[:, 0] + 0.5) * px, color=ps.COLOR_OUTLINE, lw=1.0)
-    ax.set_xlim(0, n * px); ax.set_ylim(0, n * px); ax.set_title(name, fontsize=12); ax.set_xlabel('x [nm]'); ax.set_xticks([0, 100, 200]); ax.set_yticks([0, 100, 200])
+    # maximum-height position of each region (for the ground truth: the true apex of each dot)
+    reg = np.unique(L); reg = reg[reg > 0]; pk = np.array(ap) if j == 0 else np.array(ndimage.maximum_position(z, labels=L, index=reg))
+    ax.scatter((pk[:, 1] + 0.5) * px, (pk[:, 0] + 0.5) * px, color=ps.COLOR_PEAK, s=9, marker='o', zorder=4)
+    ax.set_xlim(X0, X1); ax.set_ylim(Y0, Y1); ax.set_title(name, fontsize=12); ax.set_xlabel('x [nm]'); ax.set_xticks([X0, (X0 + X1) // 2, X1]); ax.set_yticks([Y0, (Y0 + Y1) // 2, Y1])
     if j == 0: ax.set_ylabel('y [nm]')
     else: ax.set_yticklabels([])
     tag(ax)

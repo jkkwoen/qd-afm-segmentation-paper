@@ -2,7 +2,7 @@
 
 J. Kwoen, M. Kakuda, and Y. Arakawa
 
-This repository contains the scripts that generate Figures 1-4 and 6 and Table 2 of the paper, i.e. the
+This repository contains the scripts that generate Figures 1-4, 6, and 7 and Table 2 of the paper, i.e. the
 figure scripts, the code of the quantitative evaluation on synthetic images, and the AFM image analyzed
 in Figures 2-4.
 The segmentation itself is done with [QDSeg](https://github.com/jkkwoen/qdseg) v0.4.1
@@ -13,10 +13,11 @@ The segmentation itself is done with [QDSeg](https://github.com/jkkwoen/qdseg) v
 | Path | Content |
 |---|---|
 | `code/fig1.py` | Figure 1: schematic of the layer structure |
-| `code/fig2.py` | Figure 2: segmentation overview of the AFM image |
+| `code/fig2.py` | Figure 2: segmentation overview of the measured AFM image |
 | `code/fig3.py` | Figure 3: detail views of the two segmentations |
 | `code/fig4.py` | Figure 4: height distributions |
-| `code/fig6_table2_benchmark.py` | Figure 6 and Table 2: evaluation on synthetic images |
+| `code/fig6.py` | Figure 6: example of a synthetic AFM image and its segmentation |
+| `code/fig7_table2_benchmark.py` | Figure 7 and Table 2: evaluation on synthetic images |
 | `code/cellpose_optimization.py` | Optimization of the Cellpose settings reported in Section 3.5 |
 | `code/robustness_checks.py` | Checks reported in Section 3.5: other dot shapes and arrangements, unimodal control |
 | `code/synthetic_models.py` | Generator of the synthetic AFM images |
@@ -53,7 +54,8 @@ python fig1.py
 python fig2.py
 python fig3.py
 python fig4.py
-python fig6_table2_benchmark.py
+python fig6.py
+python fig7_table2_benchmark.py
 python robustness_checks.py
 python cellpose_optimization.py
 ```
@@ -64,9 +66,11 @@ Expected results:
   `fig4.py` prints the standard deviation of the region heights shown in the figure
   (1.38 nm for the rule-based pipeline and 1.60 nm for Cellpose, after removal of the regions that deviate
   from the mean by more than three standard deviations).
-- `fig6_table2_benchmark.py` prints Table 2 and writes Figure 6. The default arguments are the values
+- `fig6.py`: the first test image of the synthetic evaluation (450 dots); 417 regions with the rule-based
+  pipeline and 438 regions with Cellpose, both with default parameters.
+- `fig7_table2_benchmark.py` prints Table 2 and writes Figure 7. The default arguments are the values
   used in the paper (450 dots; heights 4.0 +- 0.75 nm and 8.0 +- 0.6 nm). The printed output of the run
-  reported in the paper is in `results/fig6_table2_benchmark.txt`. The grid search over the 160
+  reported in the paper is in `results/fig7_table2_benchmark.txt`. The grid search over the 160
   parameter combinations of the rule-based pipeline is carried out on 10 training images; the selected
   parameters (no smoothing, minimum area of 3 pixels, proximity threshold of 12 nm) are then fixed and
   all methods are evaluated on 20 other images. Cellpose is evaluated with its default settings and with
