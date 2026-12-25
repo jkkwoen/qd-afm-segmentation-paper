@@ -101,17 +101,25 @@ def method_axis(ax):
     sec = ax.secondary_xaxis('bottom'); sec.set_xticks([0.5, 2.5]); sec.set_xticklabels(['Rule-based', 'Cellpose'], fontsize=11)
     sec.tick_params(length=0, pad=19); sec.spines['bottom'].set_visible(False); ax.axvline(1.5, color='0.8', lw=0.8)
 
-def points(ax, key, ylabel, ylim):
+def broken_axis(ax, ticks, top):
+    """y axis that does not start at zero: the bottom of the axis is labeled 0 and a break mark is drawn above it."""
+    lo = ticks[0]; y0 = lo - 0.13 * (top - lo); ax.set_ylim(y0, top)
+    ax.set_yticks([y0] + list(ticks)); ax.set_yticklabels(['0'] + [f'{v:.2f}' for v in ticks])
+    f = 0.5 * (lo - y0) / (top - y0); d = 0.012; kw = dict(transform=ax.transAxes, clip_on=False)
+    ax.plot([0, 0], [f - d, f + d], color='w', lw=3, zorder=10, solid_capstyle='butt', **kw)
+    for yy in (f - d, f + d): ax.plot([-0.025, 0.025], [yy - 0.012, yy + 0.012], color='k', lw=0.9, zorder=11, **kw)
+
+def points(ax, key, ylabel, ticks, top):
     """One point per approach (mean over the test images) with the s.d. over the images as error bar."""
     for i, nm in enumerate(names):
         m, s = res[nm][key]
         ax.errorbar(i, m, yerr=s, fmt='o', ms=9, color=col[i], ecolor='k', elinewidth=1.2, capsize=4, zorder=3)
         below = m + s > 0.96      # keep the label clear of the reference line at 1.0
         ax.annotate(f'{m:.3f}', (i, m - s if below else m + s), xytext=(0, -5 if below else 5), textcoords='offset points', ha='center', va='top' if below else 'bottom', fontsize=10.5)
-    ax.axhline(1.0, color='k', lw=0.8, ls='--'); ax.set_ylim(*ylim); ax.set_ylabel(ylabel); ax.grid(axis='y', alpha=0.3); method_axis(ax)
+    ax.axhline(1.0, color='k', lw=0.8, ls='--'); ax.set_ylabel(ylabel); ax.grid(axis='y', alpha=0.3); method_axis(ax); broken_axis(ax, ticks, top)
 
 axb = sub_bot.subplots(1, 4, gridspec_kw=dict(width_ratios=[1, 1.2, 1, 1.05]))
-ax = axb[0]; points(ax, 'apex_F1', 'Detection F1 score', (0.80, 1.02)); ax.set_yticks([0.80, 0.85, 0.90, 0.95, 1.00]); tag(ax, -0.12)
+ax = axb[0]; points(ax, 'apex_F1', 'Detection F1 score', [0.80, 0.85, 0.90, 0.95, 1.00], 1.02); tag(ax, -0.12)
 ax = axb[1]; w = 0.2; kinds = ['missed', 'merged', 'spurious']; handles = []
 for i, nm in enumerate(names):
     v = [res[nm][k][0] for k in kinds]; e = [res[nm][k][1] for k in kinds]; xs = np.arange(3) + (i - (nm_ - 1) / 2) * w
@@ -119,7 +127,7 @@ for i, nm in enumerate(names):
     for xx, vv, ee in zip(xs, v, e): ax.text(xx, vv + ee + 1.5, f'{vv:.0f}' if vv >= 10 else f'{vv:.1f}', ha='center', va='bottom', fontsize=8)
 ax.set_xticks(np.arange(3)); ax.set_xticklabels(['Missed\ndots', 'Merged\ndots', 'Spurious\nregions'], fontsize=10.5); ax.set_ylabel('Errors per image (%d dots)' % A.n)
 ax.set_ylim(0, 75); ax.grid(axis='y', alpha=0.3); ax.set_axisbelow(True); tag(ax, -0.12)
-ax = axb[2]; points(ax, 'std_ratio', 'Height s.d. / true s.d.', (0.60, 1.06)); tag(ax, -0.12)
+ax = axb[2]; points(ax, 'std_ratio', 'Height s.d. / true s.d.', [0.60, 0.70, 0.80, 0.90, 1.00], 1.06); tag(ax, -0.12)
 ax = axb[3]; groups = [('diam_all', 'All dots'), ('diam_low', 'Low dots\n(< 7 nm)'), ('diam_high', 'High dots')]
 for i, nm in enumerate(names):
     for j, (k, _) in enumerate(groups):
